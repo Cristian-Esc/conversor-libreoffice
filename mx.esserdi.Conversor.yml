@@ -1,0 +1,42 @@
+app-id: mx.esserdi.Conversor
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.openjdk25
+command: conversor
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Para leer los documentos y guardar el resultado junto al original
+  - --filesystem=home
+  # Para llamar a LibreOffice del sistema (flatpak-spawn --host)
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  # Java 25 dentro de /app/jre
+  - name: openjdk
+    buildsystem: simple
+    build-commands:
+      - /usr/lib/sdk/openjdk25/install.sh
+
+  - name: conversor
+    buildsystem: simple
+    build-commands:
+      - install -d /app/share/conversor/lib
+      - cp -r jars/. /app/share/conversor/lib/
+      - install -Dm755 flatpak/conversor.sh /app/bin/conversor
+      - install -Dm644 flatpak/mx.esserdi.Conversor.desktop /app/share/applications/mx.esserdi.Conversor.desktop
+      - install -Dm644 flatpak/mx.esserdi.Conversor.metainfo.xml /app/share/metainfo/mx.esserdi.Conversor.metainfo.xml
+      - install -Dm644 flatpak/mx.esserdi.Conversor.svg /app/share/icons/hicolor/scalable/apps/mx.esserdi.Conversor.svg
+    sources:
+      # Los .jar ya compilados con "gradle installDist" (el build de Flatpak no tiene red)
+      - type: dir
+        path: build/install/conversor-libreoffice/lib
+        dest: jars
+      - type: dir
+        path: flatpak
+        dest: flatpak

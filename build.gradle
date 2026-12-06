@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'mx.esserdi'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    // Java-GI 0.15.x: bindings para GTK 4.22 y libadwaita 1.9 (GNOME 50). Requiere JDK 25+.
+    implementation 'org.java-gi:gtk:0.15.0'
+    implementation 'org.java-gi:adw:0.15.0'
+}
+
+application {
+    mainClass = 'mx.esserdi.conversor.ConversorApplication'
+    applicationDefaultJvmArgs = [
+            '--enable-native-access=ALL-UNNAMED',
+            // Fedora guarda las librerías de 64 bits en /usr/lib64
+            '-Djava.library.path=/usr/lib64'
+    ]
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
